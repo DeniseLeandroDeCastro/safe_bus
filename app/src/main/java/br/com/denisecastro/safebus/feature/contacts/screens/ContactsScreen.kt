@@ -1,5 +1,9 @@
 package br.com.denisecastro.safebus.feature.contacts.screens
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +25,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,8 +43,11 @@ import br.com.denisecastro.safebus.ui.theme.SafeBusTheme
 fun ContactsScreen(
     onAddContactClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ContactsViewModel = viewModel()
+    viewModel: ContactsViewModel = viewModel(),
+    onEditContactClick: ((Contact) -> Unit)? = null
 ) {
+    val context = LocalContext.current
+
     val contacts by viewModel.contacts.collectAsState()
     val isLoading by viewModel.isLoadingContacts.collectAsState()
     val errorMessage by viewModel.contactsError.collectAsState()
@@ -47,11 +56,50 @@ fun ContactsScreen(
         viewModel.loadContacts()
     }
 
+    val openIntent: (Intent) -> Unit = { intent ->
+        try {
+            context.startActivity(intent)
+        } catch (exception: ActivityNotFoundException) {
+            Toast.makeText(
+                context,
+                R.string.contact_action_unavailable,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     ContactsContent(
         contacts = contacts,
         isLoading = isLoading,
         errorMessage = errorMessage,
         onAddContactClick = onAddContactClick,
+        onCallClick = { contact ->
+            openIntent(
+                Intent(
+                    Intent.ACTION_DIAL,
+                    Uri.fromParts("tel", contact.phone, null)
+                )
+            )
+        },
+        onMessageClick = { contact ->
+            openIntent(
+                Intent(
+                    Intent.ACTION_SENDTO,
+                    Uri.fromParts("smsto", contact.phone, null)
+                )
+            )
+        },
+        onEditClick = { contact ->
+            if (onEditContactClick != null) {
+                onEditContactClick(contact)
+            } else {
+                Toast.makeText(
+                    context,
+                    R.string.contact_edit_unavailable,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        },
         modifier = modifier
     )
 }
@@ -62,6 +110,9 @@ private fun ContactsContent(
     isLoading: Boolean,
     errorMessage: String?,
     onAddContactClick: () -> Unit,
+    onCallClick: (Contact) -> Unit,
+    onMessageClick: (Contact) -> Unit,
+    onEditClick: (Contact) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -84,9 +135,25 @@ private fun ContactsContent(
 
             Text(
                 text = stringResource(R.string.contacts_description),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            if (
+                !isLoading &&
+                errorMessage == null &&
+                contacts.isNotEmpty()
+            ) {
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.contacts_count,
+                        contacts.size,
+                        contacts.size
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             Box(
                 modifier = Modifier
@@ -114,13 +181,24 @@ private fun ContactsContent(
                     else -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(
                                 items = contacts,
                                 key = { it.id }
                             ) { contact ->
-                                ContactCard(contact = contact)
+                                ContactCard(
+                                    contact = contact,
+                                    onCallClick = {
+                                        onCallClick(contact)
+                                    },
+                                    onMessageClick = {
+                                        onMessageClick(contact)
+                                    },
+                                    onEditClick = {
+                                        onEditClick(contact)
+                                    }
+                                )
                             }
                         }
                     }
@@ -147,7 +225,10 @@ private fun ContactsEmptyLightPreview() {
             contacts = emptyList(),
             isLoading = false,
             errorMessage = null,
-            onAddContactClick = {}
+            onAddContactClick = {},
+            onCallClick = {},
+            onMessageClick = {},
+            onEditClick = {}
         )
     }
 }
@@ -163,7 +244,10 @@ private fun ContactsEmptyDarkPreview() {
             contacts = emptyList(),
             isLoading = false,
             errorMessage = null,
-            onAddContactClick = {}
+            onAddContactClick = {},
+            onCallClick = {},
+            onMessageClick = {},
+            onEditClick = {}
         )
     }
 }
@@ -192,7 +276,10 @@ private fun ContactsListLightPreview() {
             ),
             isLoading = false,
             errorMessage = null,
-            onAddContactClick = {}
+            onAddContactClick = {},
+            onCallClick = {},
+            onMessageClick = {},
+            onEditClick = {}
         )
     }
 }
@@ -221,7 +308,10 @@ private fun ContactsListDarkPreview() {
             ),
             isLoading = false,
             errorMessage = null,
-            onAddContactClick = {}
+            onAddContactClick = {},
+            onCallClick = {},
+            onMessageClick = {},
+            onEditClick = {}
         )
     }
 }

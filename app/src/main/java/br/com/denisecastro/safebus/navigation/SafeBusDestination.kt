@@ -22,4 +22,12 @@ sealed class SafeBusDestination(
     data object Notifications : SafeBusDestination("notifications")
     data object Contacts : SafeBusDestination("contacts")
     data object AddContact : SafeBusDestination("add_contact")
+
+    data object EditContact :
+        SafeBusDestination("edit_contact/{contactId}") {
+
+        fun createRoute(contactId: String): String {
+            return "edit_contact/${android.net.Uri.encode(contactId)}"
+        }
+    }
 }

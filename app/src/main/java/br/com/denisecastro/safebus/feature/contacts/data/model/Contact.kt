@@ -5,5 +5,6 @@ data class Contact(
     val userId: String = "",
     val name: String = "",
     val phone: String = "",
-    val relationship: String = ""
+    val relationship: String = "",
+    val photoUrl: String = ""
 )

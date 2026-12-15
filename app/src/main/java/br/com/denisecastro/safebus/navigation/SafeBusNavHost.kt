@@ -48,6 +48,8 @@ import br.com.denisecastro.safebus.ui.components.navigation.MainScreenScaffold
 import br.com.denisecastro.safebus.ui.components.navigation.SafeBusBottomDestination
 import com.google.firebase.auth.FirebaseAuth
 import br.com.denisecastro.safebus.feature.notifications.screens.NotificationsScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 
 @Composable
 fun SafeBusNavHost(
@@ -487,31 +489,63 @@ fun SafeBusNavHost(
             }
         }
 
+        composable(
+            route = SafeBusDestination.EditContact.route,
+            arguments = listOf(
+                navArgument("contactId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val contactId = requireNotNull(
+                backStackEntry.arguments?.getString("contactId")
+            )
+
+            AddContactScreen(
+                contactId = contactId,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onSaveSuccess = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
         composable(SafeBusDestination.Contacts.route) {
             MainScreenScaffold(
                 selectedDestination = SafeBusBottomDestination.MORE,
                 onDestinationClick = { destination ->
                     when (destination) {
                         SafeBusBottomDestination.HOME -> {
-                            navController.navigate(SafeBusDestination.Home.route) {
+                            navController.navigate(
+                                SafeBusDestination.Home.route
+                            ) {
                                 launchSingleTop = true
                             }
                         }
 
                         SafeBusBottomDestination.MAP -> {
-                            navController.navigate(SafeBusDestination.Map.route) {
+                            navController.navigate(
+                                SafeBusDestination.Map.route
+                            ) {
                                 launchSingleTop = true
                             }
                         }
 
                         SafeBusBottomDestination.PROFILE -> {
-                            navController.navigate(SafeBusDestination.Profile.route) {
+                            navController.navigate(
+                                SafeBusDestination.Profile.route
+                            ) {
                                 launchSingleTop = true
                             }
                         }
 
                         SafeBusBottomDestination.MORE -> {
-                            navController.navigate(SafeBusDestination.More.route) {
+                            navController.navigate(
+                                SafeBusDestination.More.route
+                            ) {
                                 launchSingleTop = true
                             }
                         }
@@ -521,7 +555,18 @@ fun SafeBusNavHost(
                 ContactsScreen(
                     modifier = Modifier.padding(innerPadding),
                     onAddContactClick = {
-                        navController.navigate(SafeBusDestination.AddContact.route) {
+                        navController.navigate(
+                            SafeBusDestination.AddContact.route
+                        ) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onEditContactClick = { contact ->
+                        navController.navigate(
+                            SafeBusDestination.EditContact.createRoute(
+                                contact.id
+                            )
+                        ) {
                             launchSingleTop = true
                         }
                     }

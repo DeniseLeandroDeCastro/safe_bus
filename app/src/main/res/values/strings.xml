@@ -262,4 +262,31 @@
     <string name="contact_add_photo">Adicionar foto</string>
     <string name="contact_photo">Foto do contato</string>
 
+
+    <string name="contact_call">Ligar</string>
+    <string name="contact_message">Mensagem</string>
+    <string name="contact_edit">Editar</string>
+    <string name="contact_action_unavailable">Nenhum aplicativo disponível para realizar esta ação.</string>
+
+    <plurals name="contacts_count">
+        <item quantity="one">%d contato cadastrado</item>
+        <item quantity="other">%d contatos cadastrados</item>
+    </plurals>
+
+    <string name="contact_edit_unavailable">A edição de contatos ainda não está disponível.</string>
+    <string name="contact_change_photo">Alterar foto</string>
+    <string name="contact_remove_photo">Remover foto</string>
+
+
+    <string name="contact_edit_title">Editar contato</string>
+    <string name="contact_edit_description">Atualize os dados do seu contato de confiança.</string>
+    <string name="contact_save_changes">Salvar alterações</string>
+    <string name="contact_delete">Excluir contato</string>
+    <string name="contact_delete_title">Excluir contato?</string>
+    <string name="contact_delete_description">Tem certeza de que deseja excluir %1$s dos seus contatos de confiança?</string>
+    <string name="contact_delete_confirm">Excluir</string>
+    <string name="contact_delete_cancel">Cancelar</string>
+    <string name="contact_deleting">Excluindo contato...</string>
+    <string name="contact_retry">Tentar novamente</string>
+
 </resources>
