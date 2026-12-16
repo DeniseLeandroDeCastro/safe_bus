@@ -36,8 +36,11 @@ import br.com.denisecastro.safebus.feature.contacts.components.cards.ContactCard
 import br.com.denisecastro.safebus.feature.contacts.components.empty.ContactsEmptyState
 import br.com.denisecastro.safebus.feature.contacts.data.model.Contact
 import br.com.denisecastro.safebus.feature.contacts.viewmodel.ContactsViewModel
+import br.com.denisecastro.safebus.feature.notifications.cards.SmsPermissionCard
+import br.com.denisecastro.safebus.feature.permission.rememberSmsPermissionState
 import br.com.denisecastro.safebus.ui.components.buttons.primary.PrimaryButton
 import br.com.denisecastro.safebus.ui.theme.SafeBusTheme
+
 
 @Composable
 fun ContactsScreen(
@@ -47,7 +50,7 @@ fun ContactsScreen(
     onEditContactClick: ((Contact) -> Unit)? = null
 ) {
     val context = LocalContext.current
-
+    val smsPermissionState = rememberSmsPermissionState()
     val contacts by viewModel.contacts.collectAsState()
     val isLoading by viewModel.isLoadingContacts.collectAsState()
     val errorMessage by viewModel.contactsError.collectAsState()
@@ -73,6 +76,9 @@ fun ContactsScreen(
         isLoading = isLoading,
         errorMessage = errorMessage,
         onAddContactClick = onAddContactClick,
+        isSmsPermissionGranted = smsPermissionState.isGranted,
+        isSmsSupported = smsPermissionState.isSupported,
+        onRequestSmsPermission = smsPermissionState.requestPermission,
         onCallClick = { contact ->
             openIntent(
                 Intent(
@@ -113,7 +119,10 @@ private fun ContactsContent(
     onCallClick: (Contact) -> Unit,
     onMessageClick: (Contact) -> Unit,
     onEditClick: (Contact) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSmsPermissionGranted: Boolean = false,
+    isSmsSupported: Boolean = true,
+    onRequestSmsPermission: () -> Unit = {}
 ) {
     Surface(
         modifier = modifier
@@ -138,7 +147,11 @@ private fun ContactsContent(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
+            SmsPermissionCard(
+                isGranted = isSmsPermissionGranted,
+                isSupported = isSmsSupported,
+                onRequestPermission = onRequestSmsPermission
+            )
             if (
                 !isLoading &&
                 errorMessage == null &&
