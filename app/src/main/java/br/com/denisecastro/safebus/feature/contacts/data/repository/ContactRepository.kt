@@ -4,6 +4,7 @@ import br.com.denisecastro.safebus.feature.contacts.data.model.Contact
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
+import com.google.firebase.firestore.Source
 
 class ContactRepository(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
@@ -36,13 +37,14 @@ class ContactRepository(
     }
 
     suspend fun getContacts(
-        userId: String
+        userId: String,
+        source: Source = Source.DEFAULT
     ): Result<List<Contact>> {
         return try {
             val snapshot = firestore
                 .collection("contacts")
                 .whereEqualTo("userId", userId)
-                .get()
+                .get(source)
                 .await()
 
             val contacts = snapshot.documents.map { document ->
