@@ -8,6 +8,7 @@ import br.com.denisecastro.safebus.feature.contacts.data.model.Contact
 import br.com.denisecastro.safebus.feature.contacts.data.model.ContactUiState
 import br.com.denisecastro.safebus.feature.contacts.data.repository.ContactPhotoRepository
 import br.com.denisecastro.safebus.feature.contacts.data.repository.ContactRepository
+import br.com.denisecastro.safebus.feature.utils.PhoneNumberUtils
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,6 +110,9 @@ class ContactsViewModel(
             state.isDeleting
         ) return
 
+        val normalizedPhone = PhoneNumberUtils.normalize(state.phone)
+            ?: return
+
         val userId = auth.currentUser?.uid
 
         if (userId == null) {
@@ -148,7 +152,7 @@ class ContactsViewModel(
                     id = state.contactId,
                     userId = userId,
                     name = state.name.trim(),
-                    phone = state.phone.trim(),
+                    phone = normalizedPhone,
                     relationship = state.relationship.trim(),
                     photoUrl = photoPath
                 )

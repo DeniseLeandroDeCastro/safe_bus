@@ -26,6 +26,7 @@ import br.com.denisecastro.safebus.R
 import br.com.denisecastro.safebus.feature.contacts.components.avatar.ContactAvatar
 import br.com.denisecastro.safebus.feature.contacts.components.buttons.ContactActionButton
 import br.com.denisecastro.safebus.feature.contacts.data.model.Contact
+import br.com.denisecastro.safebus.feature.utils.PhoneNumberUtils
 import br.com.denisecastro.safebus.ui.theme.SafeBusTheme
 
 @Composable
@@ -82,7 +83,7 @@ fun ContactCard(
                     }
 
                     Text(
-                        text = contact.phone,
+                        text = PhoneNumberUtils.format(contact.phone),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -130,7 +131,7 @@ private fun ContactCardLightPreview() {
         ContactCard(
             contact = Contact(
                 name = "Maria Silva",
-                phone = "(84) 99999-9999",
+                phone = "+5584999999999",
                 relationship = "Mãe"
             ),
             onCallClick = {},
@@ -148,7 +149,7 @@ private fun ContactCardDarkPreview() {
         ContactCard(
             contact = Contact(
                 name = "João Souza",
-                phone = "(84) 98888-8888",
+                phone = "+5584999999999",
                 relationship = "Amigo"
             ),
             onCallClick = {},

@@ -26,4 +26,16 @@ object PhoneNumberUtils {
     fun isValid(phone: String): Boolean {
         return normalize(phone) != null
     }
+    fun format(phone: String): String {
+        val normalized = normalize(phone) ?: return phone
+
+        val digits = normalized.removePrefix("+55")
+
+        val ddd = digits.substring(0, 2)
+        val prefix = digits.substring(2, 3)
+        val firstPart = digits.substring(3, 7)
+        val secondPart = digits.substring(7, 11)
+
+        return "($ddd) $prefix $firstPart-$secondPart"
+    }
 }
