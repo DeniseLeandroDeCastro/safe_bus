@@ -19,6 +19,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.denisecastro.safebus.R
+import br.com.denisecastro.safebus.feature.utils.PhoneNumberUtils
+import br.com.denisecastro.safebus.feature.utils.PhoneVisualTransformation
 import br.com.denisecastro.safebus.feature.welcome.components.fields.StandardTextField
 import br.com.denisecastro.safebus.ui.theme.SafeBusTheme
 
@@ -32,6 +34,20 @@ fun ContactForm(
     onRelationshipChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isPhoneError = phone.isNotBlank() &&
+            !PhoneNumberUtils.isValid(phone)
+
+    val phoneDigits = phone.filter { it in '0'..'9' }
+
+    val nationalPhone = if (
+        phoneDigits.length == 13 &&
+        phoneDigits.startsWith("55")
+    ) {
+        phoneDigits.drop(2)
+    } else {
+        phoneDigits
+    }
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -49,12 +65,27 @@ fun ContactForm(
             }
         )
 
+
         StandardTextField(
-            value = phone,
-            onValueChange = onPhoneChange,
+            value = nationalPhone,
+            onValueChange = { value ->
+                val digits = value.filter { it in '0'..'9' }
+
+                if (digits.length <= 11) {
+                    onPhoneChange(digits)
+                }
+            },
             label = stringResource(R.string.contact_phone),
             modifier = Modifier.heightIn(min = 64.dp),
             keyboardType = KeyboardType.Phone,
+            isError = isPhoneError,
+            errorMessage = stringResource(
+                R.string.contact_phone_invalid
+            ),
+            helperText = stringResource(
+                R.string.contact_phone_hint
+            ),
+            visualTransformation = PhoneVisualTransformation(),
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Outlined.Call,

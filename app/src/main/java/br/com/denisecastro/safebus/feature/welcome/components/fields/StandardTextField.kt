@@ -41,7 +41,9 @@ fun StandardTextField(
     isError: Boolean = false,
     errorMessage: String? = null,
     enabled: Boolean = true,
-    leadingIcon: (@Composable () -> Unit)? = null
+    leadingIcon: (@Composable () -> Unit)? = null,
+    helperText: String? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     var passwordVisible by rememberSaveable {
         mutableStateOf(false)
@@ -67,8 +69,10 @@ fun StandardTextField(
         ),
         visualTransformation = if (isPassword && !passwordVisible) {
             PasswordVisualTransformation()
-        } else {
+        } else if (isPassword) {
             VisualTransformation.None
+        } else {
+            visualTransformation
         },
         leadingIcon = leadingIcon,
         trailingIcon = if (isPassword) {
@@ -95,15 +99,26 @@ fun StandardTextField(
         } else {
             null
         },
-        supportingText = if (isError && !errorMessage.isNullOrBlank()) {
-            {
-                Text(
-                    text = errorMessage,
-                    color = MaterialTheme.colorScheme.error
-                )
+        supportingText = when {
+            isError && !errorMessage.isNullOrBlank() -> {
+                {
+                    Text(
+                        text = errorMessage,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
-        } else {
-            null
+
+            !helperText.isNullOrBlank() -> {
+                {
+                    Text(
+                        text = helperText,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            else -> null
         }
     )
 }

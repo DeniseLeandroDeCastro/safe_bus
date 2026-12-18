@@ -1,5 +1,7 @@
 package br.com.denisecastro.safebus.feature.contacts.data.model
 
+import br.com.denisecastro.safebus.feature.utils.PhoneNumberUtils
+
 data class ContactUiState(
     val name: String = "",
     val phone: String = "",
@@ -12,9 +14,13 @@ data class ContactUiState(
     val isDeleting: Boolean = false
 ) {
 
+    val isPhoneValid: Boolean
+        get() = PhoneNumberUtils.isValid(phone)
+
     val isFormValid: Boolean
-        get() = name.isNotBlank() && phone.isNotBlank()
+        get() = name.isNotBlank() && isPhoneValid
 
     val isEditing: Boolean
         get() = contactId.isNotBlank()
 }
+

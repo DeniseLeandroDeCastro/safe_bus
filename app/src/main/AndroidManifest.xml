@@ -52,6 +52,9 @@
             </intent-filter>
         </service>
 
+        <receiver
+            android:name=".feature.notifications.receiver.SmsBroadcastReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

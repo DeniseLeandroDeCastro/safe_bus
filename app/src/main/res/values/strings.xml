@@ -297,5 +297,10 @@
     <string name="sms_not_supported">Este dispositivo não suporta o envio de SMS.</string>
     <string name="sms_permission_settings">Abrir configurações</string>
 
+    <!-- SMS emergency alerts -->
+    <string name="sms_alert_danger">SafeBus: %1$s está em situação de perigo e precisa de ajuda.\nLocalização: %2$s\nEm caso de emergência, ligue 190.</string>
+    <string name="sms_alert_harassment">SafeBus: %1$s relata uma situação de assédio e precisa de ajuda.\nLocalização: %2$s\nEm caso de emergência, ligue 190.</string>
 
+    <string name="contact_phone_hint">Informe o número do celular com DDD.</string>
+    <string name="contact_phone_invalid">Número inválido. Informe um celular com DDD.</string>
 </resources>
